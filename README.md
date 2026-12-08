@@ -12,7 +12,7 @@ It is a hobby project, not for profit, and **not for navigation**: the weather i
 
 ## Run it
 
-You need [Node.js](https://nodejs.org/) 20.19 or newer (22 or later recommended) and a recent desktop browser with WebGL 2 (current Chrome, Edge, Firefox or Safari).
+You need [Node.js](https://nodejs.org/) 22.13 or newer and a recent desktop browser with WebGL 2 (current Chrome, Edge, Firefox or Safari).
 
 ```bash
 git clone https://github.com/J-Mara/earth-under-sail.git
