@@ -1,0 +1,944 @@
+:root {
+  --bg: #0b1620;
+  --surface: rgba(13, 27, 40, 0.92);
+  --surface-solid: #0d1b28;
+  --border: rgba(160, 190, 215, 0.18);
+  --text: #e8eef4;
+  --text-dim: #9fb3c5;
+  --accent: #f4b942;
+  --good: #58c79a;
+  --bad: #ff8a7a;
+  --radius: 10px;
+  --topbar-height: 44px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 var(--topbar-height);
+  padding: 0 16px;
+  background: var(--surface-solid);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  color: var(--text-dim);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.tab {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.is-active {
+  color: var(--text);
+  background: rgba(160, 190, 215, 0.12);
+  border-color: var(--border);
+}
+
+.screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+/* ---------- Map screen ---------- */
+
+.map-screen .map {
+  /* Two classes so this wins over MapLibre's own `position: relative`. */
+  position: absolute;
+  inset: 0;
+  background: #050a10;
+}
+
+.panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 340px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 110px);
+  overflow-y: auto;
+  padding: 14px 16px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.panel-status {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.panel-status.is-error {
+  color: var(--bad);
+}
+
+.group {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.group-title {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 108px 1fr 18px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.row-label {
+  color: var(--text-dim);
+}
+
+.row-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.row-arrow {
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 700;
+  transition: transform 0.4s ease;
+}
+
+.timebar {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  width: min(640px, calc(100% - 140px));
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.time-labels {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-offset {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.time-offset.is-live {
+  color: var(--good);
+}
+
+.time-slider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.time-now,
+.button {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(160, 190, 215, 0.1);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.time-now:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.usage {
+  grid-column: 1 / -1;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* MapLibre controls, restyled to match. */
+.maplibregl-ctrl-attrib {
+  background: rgba(13, 27, 40, 0.8) !important;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .tagline {
+    display: none;
+  }
+  .panel {
+    top: auto;
+    bottom: 120px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 40%;
+  }
+  .timebar {
+    width: calc(100% - 24px);
+    bottom: 40px;
+  }
+}
+
+.sail-here {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-color: var(--accent);
+  background: rgba(244, 185, 66, 0.16);
+  font-weight: 600;
+}
+
+.sail-here[hidden] {
+  display: none;
+}
+
+.boat-marker svg {
+  display: block;
+  fill: #fdfbf5;
+  stroke: #0b1620;
+  stroke-width: 1.5;
+}
+
+/* ---------- Sail screen ---------- */
+
+.sail-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-card {
+  position: absolute;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.hud-nav {
+  top: 12px;
+  left: 12px;
+  min-width: 210px;
+}
+
+.hud-speed {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hud-speed-value {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hud-speed-unit {
+  color: var(--text-dim);
+  font-size: 16px;
+}
+
+.hud-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 14px;
+  margin-top: 8px;
+}
+
+.hud-label {
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hud-value {
+  font-size: 13px;
+}
+
+.hud-position {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  white-space: pre;
+}
+
+.hud-wind {
+  top: 12px;
+  right: 12px;
+  text-align: center;
+}
+
+.hud-wind svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.dial-ring {
+  fill: rgba(5, 14, 22, 0.55);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.dial-ticks line {
+  stroke: var(--text-dim);
+  stroke-width: 1.2;
+}
+
+.dial-rose text {
+  fill: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.dial-rose text.dial-north {
+  fill: var(--bad);
+}
+
+.dial-boat {
+  fill: var(--text);
+  opacity: 0.9;
+}
+
+.dial-true path {
+  fill: var(--accent);
+}
+
+.dial-apparent path {
+  fill: #6fc3ff;
+}
+
+.hud-wind-text {
+  display: grid;
+  gap: 1px;
+  margin-top: 4px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.hud-wind-text .true {
+  color: var(--accent);
+}
+
+.hud-wind-text .apparent {
+  color: #6fc3ff;
+}
+
+.hud-controls {
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 24px));
+}
+
+.hud-bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+/* A sheet bar can be dragged, so it is a little taller than the helm's and shows it. */
+.hud-sheet {
+  height: 14px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.hud-sheet-hint {
+  text-align: right;
+}
+
+/* The oars: a mark on the bar at the stroke that can be kept up all day, and a note of what the crew have left. */
+.hud-oars {
+  overflow: visible;
+}
+
+.hud-oars .hud-bar-fill {
+  background: #e0a85a;
+}
+
+.hud-oars .hud-bar-fill.is-short {
+  opacity: 0.45;
+}
+
+.hud-oars-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  opacity: 0.8;
+}
+
+.hud-crew {
+  min-width: 74px;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+.hud-crew.is-low {
+  color: var(--bad);
+}
+
+.hud-rowing-rules[hidden] {
+  display: none;
+}
+
+.hud-rules-title {
+  flex-basis: 100%;
+}
+
+/* Reef controls for one sail: less, how much is set, more. */
+.hud-reef {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.hud-reef .hud-button {
+  width: 22px;
+  padding: 1px 0;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.hud-reef-text {
+  min-width: 46px;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+.hud-reef-text.is-reefed {
+  color: var(--accent);
+}
+
+.hud-buttons[hidden],
+.hud-route[hidden],
+.hud-settings[hidden],
+.hud-history[hidden] {
+  display: none;
+}
+
+/* Choosing a past date to sail in. */
+.hud-history {
+  margin-top: 8px;
+}
+
+.hud-history-row {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-date {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(160, 190, 215, 0.1);
+  color: var(--text);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+}
+
+/* The name of a sail: click it (or press its number) to work that sheet alone. */
+.hud-sail-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.hud-sail-name.is-selected {
+  color: var(--text);
+}
+
+.hud-sheet.is-lowered {
+  opacity: 0.3;
+}
+
+.hud-hoist {
+  padding: 1px 9px;
+  font-size: 11px;
+}
+
+.hud-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(160, 190, 215, 0.16);
+  overflow: hidden;
+}
+
+.hud-rudder::after {
+  /* centre line */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text-dim);
+}
+
+.hud-bar-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.hud-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #6fc3ff;
+}
+
+.hud-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.hud-buttons + .hud-buttons {
+  margin-top: 6px;
+}
+
+.hud-button,
+.hud-select {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(160, 190, 215, 0.1);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hud-button.is-on {
+  border-color: var(--good);
+  background: rgba(88, 199, 154, 0.22);
+}
+
+.hud-select:disabled {
+  opacity: 0.45;
+}
+
+.hud-message {
+  min-height: 18px;
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.hud-settings {
+  right: 12px;
+  bottom: 14px;
+  width: 250px;
+}
+
+.hud-settings .hud-select {
+  width: 100%;
+}
+
+.hud-manual[hidden] {
+  display: none;
+}
+
+.hud-slider {
+  display: grid;
+  grid-template-columns: 72px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hud-slider input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  .hud-settings {
+    bottom: auto;
+    top: 250px;
+    width: 180px;
+  }
+  .hud-slider {
+    grid-template-columns: 1fr 44px;
+  }
+  .hud-slider .hud-label {
+    grid-column: 1 / -1;
+  }
+}
+
+.hud-wind-text .sea {
+  color: var(--text-dim);
+}
+
+.hud-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+
+.hud-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.hud-check input {
+  accent-color: var(--accent);
+}
+
+.hud-credit {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.hud-credit[hidden] {
+  display: none;
+}
+
+.hud-catchup {
+  /* Below the instrument cards, clear of them at any window size. */
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100% - 24px));
+  text-align: center;
+  border-color: var(--accent);
+}
+
+.hud-catchup[hidden] {
+  display: none;
+}
+
+.hud-catchup .hud-button {
+  justify-self: center;
+}
+
+.hud-route {
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: pre-line;
+}
+
+.hud-blurb {
+  margin: 4px 2px 0;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.hud-settings .hud-select + .hud-select,
+.hud-settings .hud-slider + .hud-select,
+.hud-settings .hud-manual + .hud-select,
+.hud-settings .hud-blurb + .hud-select {
+  margin-top: 8px;
+}
+
+.hud-slider[hidden],
+.hud-select[hidden] {
+  display: none;
+}
+
+/* What the force arrows mean. Sits under the speed and heading card. */
+.hud-legend {
+  top: 306px;
+  left: 12px;
+  min-width: 210px;
+  padding: 8px 14px;
+}
+
+.hud-legend[hidden] {
+  display: none;
+}
+
+.hud-legend-title {
+  margin: 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hud-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: help;
+}
+
+.hud-legend-swatch {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.hud-legend-note {
+  margin: 2px 0 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+  max-width: 200px;
+}
+
+.hud-paused {
+  /* Higher than the middle, so the boat is not hidden behind it. */
+  top: 96px;
+  border-color: var(--text-dim);
+}
+
+.hud-paused-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hud-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Route planning on the map ---------- */
+
+/* The cards stacked down the left of the map. */
+.map-cards {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 250px;
+  max-width: calc(100% - 24px);
+}
+
+.route-card {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.route-summary {
+  margin: 2px 0 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.route-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.button.is-on {
+  border-color: var(--accent);
+  background: rgba(244, 185, 66, 0.22);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.waypoint-marker {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #0b1620;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0b1620;
+  font: 700 12px/1 system-ui, sans-serif;
+}
+
+.waypoint-marker.is-passed {
+  background: #6b7885;
+  color: #dfe6ec;
+}
+
+@media (max-width: 720px) {
+  .map-cards {
+    width: auto;
+    right: 12px;
+  }
+}
+
+.anchor-marker {
+  font-size: 20px;
+  line-height: 1;
+  color: #e9dcc0;
+  text-shadow: 0 0 3px #0b1620, 0 0 3px #0b1620;
+  pointer-events: none;
+}
+
+/* ---------- Wind and current drawn over the map ---------- */
+
+.flow-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay-card {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.overlay-legend {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each band is a block of colour with the speed it starts at written underneath. */
+.overlay-band {
+  flex: 1;
+  padding-top: 3px;
+  border-top: 6px solid;
+}
+
+.overlay-unit {
+  padding: 9px 0 0 4px;
+}
+
+.overlay-status {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
